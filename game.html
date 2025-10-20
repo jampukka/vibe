@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D Game</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #1a1a1a;
+            font-family: Arial, sans-serif;
+        }
+
+        #gameContainer {
+            text-align: center;
+        }
+
+        canvas {
+            border: 3px solid #8b4513;
+            background-color: #000;
+            display: block;
+            margin: 0 auto;
+            image-rendering: pixelated;
+        }
+
+        #info {
+            color: #00ff00;
+            margin-top: 20px;
+            font-size: 18px;
+        }
+
+        #score {
+            color: #fff;
+            font-size: 24px;
+            margin-top: 10px;
+        }
+
+        #audioControls {
+            margin-top: 15px;
+            color: #00ff00;
+        }
+
+        button {
+            background-color: #00ff00;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background-color: #00cc00;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        <div id="info">Use arrow keys to move | Press SPACE to restart</div>
+        <div id="score">Score: 0</div>
+        <div id="audioControls">
+            <button id="toggleMusic">Music: ON</button>
+            <button id="toggleSfx">Sound Effects: ON</button>
+        </div>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBgoOEhYaHiImKi4yNjo+QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr/AwcLDxMXGx8jJysvMzc7P0NHS09TV1tfY2drb3N3e3+Dh4uPk5ebn6Onq6+zt7u/w8fLz9PX29/j5+vv8/f7/AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+f4CBgoOEhYaHiImKi4yNjo+QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr/AwcLDxMXGx8jJysvMzc7P0NHS09TV1tfY2drb3N3e3+Dh4uPk5ebn6Onq6+zt7u/w8fLz9PX29/j5+vv8/f7/AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/wABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8AAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+f4CBgoOEhYaHiImKi4yNjo+QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr/AwcLDxMXGx8jJysvMzc7P0NHS09TV1tfY2drb3N3e3+Dh4uPk5ebn6Onq6+zt7u/w8fLz9PX29/j5+vv8/f7/" type="audio/wav">
+    </audio>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const bgMusic = document.getElementById('bgMusic');
+        const toggleMusicBtn = document.getElementById('toggleMusic');
+        const toggleSfxBtn = document.getElementById('toggleSfx');
+
+        // Audio settings
+        let musicEnabled = true;
+        let sfxEnabled = true;
+
+        // Create simple beep sounds using Web Audio API
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(frequency, duration, type = 'sine') {
+            if (!sfxEnabled) return;
+
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.value = frequency;
+            oscillator.type = type;
+
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        function playCoinSound() {
+            playSound(800, 0.1);
+            setTimeout(() => playSound(1200, 0.1), 50);
+        }
+
+        function playBurpSound() {
+            // Burp sound - more realistic with multiple phases
+            if (!sfxEnabled) return;
+
+            // Create a burp with vibrato effect
+            const osc1 = audioContext.createOscillator();
+            const osc2 = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            osc1.connect(gainNode);
+            osc2.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            // Main burp frequency
+            osc1.frequency.setValueAtTime(100, audioContext.currentTime);
+            osc1.frequency.linearRampToValueAtTime(60, audioContext.currentTime + 0.2);
+            osc1.frequency.linearRampToValueAtTime(90, audioContext.currentTime + 0.4);
+            osc1.frequency.linearRampToValueAtTime(50, audioContext.currentTime + 0.5);
+            osc1.type = 'square';
+
+            // Add some noise/texture
+            osc2.frequency.setValueAtTime(35, audioContext.currentTime);
+            osc2.frequency.linearRampToValueAtTime(25, audioContext.currentTime + 0.5);
+            osc2.type = 'triangle';
+
+            // Volume envelope
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.5, audioContext.currentTime + 0.05);
+            gainNode.gain.linearRampToValueAtTime(0.3, audioContext.currentTime + 0.2);
+            gainNode.gain.linearRampToValueAtTime(0.4, audioContext.currentTime + 0.35);
+            gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.5);
+
+            osc1.start(audioContext.currentTime);
+            osc1.stop(audioContext.currentTime + 0.5);
+            osc2.start(audioContext.currentTime);
+            osc2.stop(audioContext.currentTime + 0.5);
+        }
+
+        function playGameOverSound() {
+            playSound(200, 0.2, 'sawtooth');
+            setTimeout(() => playSound(150, 0.3, 'sawtooth'), 150);
+        }
+
+        function playDodgeSound() {
+            playSound(400, 0.05);
+        }
+
+        // Background music generation - K-pop style
+        function createBackgroundMusic() {
+            const sampleRate = 22050;
+            const duration = 4; // 4 seconds loop for faster tempo
+            const numSamples = sampleRate * duration;
+            const buffer = audioContext.createBuffer(2, numSamples, sampleRate);
+            const dataLeft = buffer.getChannelData(0);
+            const dataRight = buffer.getChannelData(1);
+
+            // K-pop style energetic melody pattern
+            const notes = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50]; // C5 major scale (higher octave)
+            const melodyPattern = [0, 2, 4, 7, 4, 2, 7, 5, 4, 2, 0, 4, 7, 5, 4, 2];
+            const bassPattern = [0, 0, 0, 0, 2, 2, 2, 2, 4, 4, 4, 4, 0, 0, 2, 4];
+            const noteLength = numSamples / melodyPattern.length;
+
+            for (let i = 0; i < numSamples; i++) {
+                const noteIndex = Math.floor(i / noteLength);
+                const t = i / sampleRate;
+                const beatProgress = (i % noteLength) / noteLength;
+
+                // Main melody (synth lead)
+                const melodyFreq = notes[melodyPattern[noteIndex % melodyPattern.length]];
+                const melody = Math.sin(2 * Math.PI * melodyFreq * t) * 0.3;
+
+                // Add harmonics for richer sound
+                const harmony = Math.sin(2 * Math.PI * melodyFreq * 2 * t) * 0.1;
+
+                // Bass line (lower octave)
+                const bassFreq = notes[bassPattern[noteIndex % bassPattern.length]] / 2;
+                const bass = Math.sin(2 * Math.PI * bassFreq * t) * 0.35;
+
+                // Kick drum (4/4 beat)
+                const beatsPerLoop = 16;
+                const beatIndex = Math.floor((i / numSamples) * beatsPerLoop) % 4;
+                const kickTrigger = beatProgress < 0.05 && (beatIndex === 0 || beatIndex === 2);
+                const kick = kickTrigger ? Math.sin(2 * Math.PI * 60 * t) * Math.exp(-beatProgress * 20) * 0.5 : 0;
+
+                // Hi-hat (eighth notes)
+                const hihatTrigger = beatProgress < 0.02 && (i % (noteLength / 2)) < 100;
+                const hihat = hihatTrigger ? (Math.random() - 0.5) * 0.15 : 0;
+
+                // Envelope for notes (attack/decay)
+                const envelope = beatProgress < 0.1 ? beatProgress * 10 : 1.0 - (beatProgress * 0.5);
+
+                // Mix everything together with stereo separation
+                const mix = (melody + harmony + bass) * envelope + kick + hihat;
+                dataLeft[i] = mix + Math.sin(2 * Math.PI * melodyFreq * t) * 0.05; // slight extra melody on left
+                dataRight[i] = mix + harmony * 0.5; // slight extra harmony on right
+            }
+
+            const source = audioContext.createBufferSource();
+            source.buffer = buffer;
+            source.loop = true;
+
+            const gainNode = audioContext.createGain();
+            gainNode.gain.value = 0.6; // Much louder!
+
+            source.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            return { source, gainNode };
+        }
+
+        let musicSource = null;
+
+        function startMusic() {
+            if (musicEnabled && !musicSource) {
+                const music = createBackgroundMusic();
+                musicSource = music.source;
+                musicSource.start(0);
+            }
+        }
+
+        function stopMusic() {
+            if (musicSource) {
+                musicSource.stop();
+                musicSource = null;
+            }
+        }
+
+        // Toggle button handlers
+        toggleMusicBtn.addEventListener('click', () => {
+            musicEnabled = !musicEnabled;
+            toggleMusicBtn.textContent = `Music: ${musicEnabled ? 'ON' : 'OFF'}`;
+            if (musicEnabled) {
+                startMusic();
+            } else {
+                stopMusic();
+            }
+        });
+
+        toggleSfxBtn.addEventListener('click', () => {
+            sfxEnabled = !sfxEnabled;
+            toggleSfxBtn.textContent = `Sound Effects: ${sfxEnabled ? 'ON' : 'OFF'}`;
+        });
+
+        // Game state
+        let gameRunning = true;
+        let score = 0;
+        let animationFrame = 0;
+        let hamburgersEaten = 0;
+
+        // Poops
+        let poops = [];
+
+        // Player
+        const player = {
+            x: 100,
+            y: 300,
+            width: 35,
+            height: 35,
+            baseWidth: 35,
+            baseHeight: 35,
+            speed: 6,
+            velocityX: 0,
+            velocityY: 0,
+            color: '#00ff00',
+            lives: 3,
+            invulnerable: false,
+            invulnerableTimer: 0
+        };
+
+        // Enemies
+        let enemies = [];
+        const enemySpeed = 3;
+        let enemySpawnTimer = 0;
+        const enemySpawnInterval = 35; // frames
+
+        // Coins
+        let coins = [];
+        let coinSpawnTimer = 0;
+        const coinSpawnInterval = 150; // frames
+
+        // Keyboard state
+        const keys = {};
+
+        // Event listeners
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            if (e.key === ' ' && !gameRunning) {
+                restartGame();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        // Game functions
+        function restartGame() {
+            gameRunning = true;
+            score = 0;
+            hamburgersEaten = 0;
+            player.x = 100;
+            player.y = 300;
+            // Reset player size to original
+            player.width = player.baseWidth;
+            player.height = player.baseHeight;
+            player.lives = 3;
+            player.invulnerable = false;
+            player.invulnerableTimer = 0;
+            enemies = [];
+            coins = [];
+            poops = [];
+            enemySpawnTimer = 0;
+            coinSpawnTimer = 0;
+
+            // Reset canvas border
+            const canvas = document.getElementById('gameCanvas');
+            canvas.style.borderColor = '#8b4513';
+            canvas.style.borderWidth = '3px';
+            canvas.style.boxShadow = 'none';
+
+            startMusic();
+            gameLoop();
+        }
+
+        function spawnPoop() {
+            // Poop size scales with player size
+            const poopSize = (player.width / player.baseWidth) * 12;
+            const poop = {
+                x: player.x,
+                y: player.y + player.height - poopSize * 1.2,
+                width: poopSize,
+                height: poopSize,
+                speed: 2,
+                floatOffset: 0
+            };
+            poops.push(poop);
+        }
+
+        function spawnEnemy() {
+            const size = 35 + Math.random() * 40;
+            const enemy = {
+                x: canvas.width,
+                y: Math.random() * (canvas.height - size),
+                width: size,
+                height: size,
+                speed: enemySpeed + Math.random() * 2,
+                verticalSpeed: (Math.random() - 0.5) * 3, // Random up/down movement (slower)
+                verticalDirection: Math.random() > 0.5 ? 1 : -1,
+                color: '#ff0000'
+            };
+            enemies.push(enemy);
+        }
+
+        function spawnCoin() {
+            const coin = {
+                x: canvas.width,
+                y: Math.random() * (canvas.height - 20),
+                radius: 10,
+                speed: 2,
+                color: '#ffff00'
+            };
+            coins.push(coin);
+        }
+
+        function checkCollision(rect1, rect2) {
+            // Use circular collision detection for more forgiving hitboxes
+            // Shrink the hitbox by 20% on each side for rounded effect
+            const r1 = {
+                x: rect1.x + rect1.width * 0.2,
+                y: rect1.y + rect1.height * 0.2,
+                width: rect1.width * 0.6,
+                height: rect1.height * 0.6
+            };
+            const r2 = {
+                x: rect2.x + rect2.width * 0.2,
+                y: rect2.y + rect2.height * 0.2,
+                width: rect2.width * 0.6,
+                height: rect2.height * 0.6
+            };
+
+            return r1.x < r2.x + r2.width &&
+                   r1.x + r1.width > r2.x &&
+                   r1.y < r2.y + r2.height &&
+                   r1.y + r1.height > r2.y;
+        }
+
+        function checkCoinCollision(rect, coin) {
+            const closestX = Math.max(rect.x, Math.min(coin.x, rect.x + rect.width));
+            const closestY = Math.max(rect.y, Math.min(coin.y, rect.y + rect.height));
+            const distanceX = coin.x - closestX;
+            const distanceY = coin.y - closestY;
+            return (distanceX * distanceX + distanceY * distanceY) < (coin.radius * coin.radius);
+        }
+
+        function update() {
+            if (!gameRunning) return;
+
+            // Update animation frame counter
+            animationFrame++;
+
+            // Update invulnerability timer
+            if (player.invulnerable) {
+                player.invulnerableTimer--;
+                if (player.invulnerableTimer <= 0) {
+                    player.invulnerable = false;
+                }
+            }
+
+            // Update player movement
+            player.velocityX = 0;
+            player.velocityY = 0;
+
+            if (keys['ArrowLeft']) player.velocityX = -player.speed;
+            if (keys['ArrowRight']) player.velocityX = player.speed;
+            if (keys['ArrowUp']) player.velocityY = -player.speed;
+            if (keys['ArrowDown']) player.velocityY = player.speed;
+
+            player.x += player.velocityX;
+            player.y += player.velocityY;
+
+            // Keep player in bounds
+            if (player.x < 0) player.x = 0;
+            if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
+            if (player.y < 0) player.y = 0;
+            if (player.y + player.height > canvas.height) player.y = canvas.height - player.height;
+
+            // Spawn enemies
+            enemySpawnTimer++;
+            if (enemySpawnTimer >= enemySpawnInterval) {
+                spawnEnemy();
+                enemySpawnTimer = 0;
+            }
+
+            // Spawn coins
+            coinSpawnTimer++;
+            if (coinSpawnTimer >= coinSpawnInterval) {
+                spawnCoin();
+                coinSpawnTimer = 0;
+            }
+
+            // Update enemies
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                enemies[i].x -= enemies[i].speed;
+
+                // Move enemy up and down
+                enemies[i].y += enemies[i].verticalSpeed * enemies[i].verticalDirection;
+
+                // Bounce off top and bottom edges
+                if (enemies[i].y <= 0) {
+                    enemies[i].y = 0;
+                    enemies[i].verticalDirection = 1;
+                } else if (enemies[i].y + enemies[i].height >= canvas.height) {
+                    enemies[i].y = canvas.height - enemies[i].height;
+                    enemies[i].verticalDirection = -1;
+                }
+
+                // Remove off-screen enemies
+                if (enemies[i].x + enemies[i].width < 0) {
+                    enemies.splice(i, 1);
+                    score += 10; // Bonus for dodging
+                    playDodgeSound();
+                    continue;
+                }
+
+                // Check collision with player
+                if (checkCollision(player, enemies[i]) && !player.invulnerable) {
+                    player.lives--;
+
+                    if (player.lives <= 0) {
+                        gameRunning = false;
+                        playGameOverSound();
+                        stopMusic();
+                    } else {
+                        // Take damage but don't die
+                        playSound(300, 0.2, 'sawtooth');
+                        player.invulnerable = true;
+                        player.invulnerableTimer = 120; // 2 seconds at 60 FPS
+
+                        // Remove the enemy that hit the player
+                        enemies.splice(i, 1);
+                    }
+                }
+            }
+
+            // Update coins
+            for (let i = coins.length - 1; i >= 0; i--) {
+                coins[i].x -= coins[i].speed;
+
+                // Remove off-screen coins
+                if (coins[i].x + coins[i].radius < 0) {
+                    coins.splice(i, 1);
+                    continue;
+                }
+
+                // Check collision with player
+                if (checkCoinCollision(player, coins[i])) {
+                    coins.splice(i, 1);
+                    score += 50;
+                    playCoinSound();
+
+                    // Burp after eating hamburger!
+                    setTimeout(() => playBurpSound(), 200);
+
+                    // Count hamburgers eaten
+                    hamburgersEaten++;
+
+                    // Poop after every 3 hamburgers
+                    if (hamburgersEaten % 3 === 0) {
+                        setTimeout(() => spawnPoop(), 400);
+                    }
+
+                    // Special poop effect when reaching 9 hamburgers
+                    if (hamburgersEaten === 9) {
+                        // Poop the screen borders brown!
+                        setTimeout(() => {
+                            const canvas = document.getElementById('gameCanvas');
+                            canvas.style.borderColor = '#8B4513';
+                            canvas.style.borderWidth = '20px';
+                            canvas.style.boxShadow = 'inset 0 0 50px #5D2E0F';
+                        }, 500);
+                    }
+
+                    // Grow the player aggressively (10% increase per coin)
+                    const oldWidth = player.width;
+                    const oldHeight = player.height;
+                    player.width = player.width * 1.10;
+                    player.height = player.height * 1.10;
+
+                    // Keep player centered when growing
+                    player.x -= (player.width - oldWidth) / 2;
+                    player.y -= (player.height - oldHeight) / 2;
+                }
+            }
+
+            // Update poops
+            for (let i = poops.length - 1; i >= 0; i--) {
+                poops[i].x -= poops[i].speed;
+                poops[i].floatOffset += 0.1;
+
+                // Remove off-screen poops
+                if (poops[i].x + poops[i].width < 0) {
+                    poops.splice(i, 1);
+                }
+            }
+
+            // Update score display
+            scoreElement.textContent = `Score: ${score} | Lives: ${player.lives}`;
+        }
+
+        // Drawing functions for dinosaurs and background
+        function drawBackground() {
+            // Abandoned planet sky - gradient from dark orange to purple
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#4a2c2a');
+            gradient.addColorStop(0.5, '#6b3e3e');
+            gradient.addColorStop(1, '#3d2b3d');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw planets in the sky
+            // Large red planet
+            ctx.fillStyle = '#8B3A3A';
+            ctx.beginPath();
+            ctx.arc(650, 80, 60, 0, Math.PI * 2);
+            ctx.fill();
+            // Planet craters/details
+            ctx.fillStyle = '#6B2A2A';
+            ctx.beginPath();
+            ctx.arc(630, 70, 15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(670, 90, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Medium purple planet with rings
+            ctx.fillStyle = '#6A5ACD';
+            ctx.beginPath();
+            ctx.arc(200, 100, 40, 0, Math.PI * 2);
+            ctx.fill();
+            // Rings
+            ctx.strokeStyle = '#9370DB';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(200, 100, 60, 15, 0.3, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.lineWidth = 1;
+
+            // Small blue planet
+            ctx.fillStyle = '#4682B4';
+            ctx.beginPath();
+            ctx.arc(450, 120, 25, 0, Math.PI * 2);
+            ctx.fill();
+            // Highlight
+            ctx.fillStyle = '#87CEEB';
+            ctx.beginPath();
+            ctx.arc(460, 115, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Tiny distant planet
+            ctx.fillStyle = '#DAA520';
+            ctx.beginPath();
+            ctx.arc(100, 60, 15, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw distant mountains/craters
+            ctx.fillStyle = '#2a1a1a';
+            ctx.beginPath();
+            for (let i = 0; i < canvas.width; i += 100) {
+                ctx.moveTo(i, canvas.height);
+                ctx.lineTo(i + 50, canvas.height - 80 - Math.random() * 40);
+                ctx.lineTo(i + 100, canvas.height);
+            }
+            ctx.fill();
+
+            // Draw dust particles floating
+            const dustCount = 50;
+            ctx.fillStyle = 'rgba(139, 90, 60, 0.3)';
+            for (let i = 0; i < dustCount; i++) {
+                const x = (i * 137 + Date.now() * 0.01) % canvas.width;
+                const y = (i * 211 + Date.now() * 0.02) % canvas.height;
+                ctx.fillRect(x, y, 2, 2);
+            }
+
+            // Ground with rocks
+            ctx.fillStyle = '#3a2a2a';
+            ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
+
+            // Rocks on ground
+            ctx.fillStyle = '#2a1a1a';
+            for (let i = 0; i < 10; i++) {
+                const x = (i * 80) % canvas.width;
+                ctx.fillRect(x, canvas.height - 35, 15, 15);
+                ctx.fillRect(x + 20, canvas.height - 30, 10, 10);
+            }
+        }
+
+        function drawPlayerDinosaur(x, y, width, height) {
+            // Green T-Rex style player
+            ctx.fillStyle = '#4CAF50';
+
+            // Animation cycle for running
+            const runCycle = Math.floor(animationFrame / 10) % 2;
+            const legOffset = runCycle === 0 ? 0 : height * 0.1;
+            const bodyBounce = runCycle === 0 ? 0 : -2;
+
+            // Body (bounces slightly when running)
+            ctx.fillRect(x + width * 0.3, y + height * 0.2 + bodyBounce, width * 0.5, height * 0.6);
+
+            // ARMOR on body - metallic plates
+            ctx.fillStyle = '#708090'; // Steel gray
+            // Chest plate
+            ctx.fillRect(x + width * 0.35, y + height * 0.25 + bodyBounce, width * 0.4, height * 0.4);
+            // Armor details (darker lines)
+            ctx.fillStyle = '#4A5568';
+            ctx.fillRect(x + width * 0.4, y + height * 0.3 + bodyBounce, width * 0.3, height * 0.05);
+            ctx.fillRect(x + width * 0.4, y + height * 0.45 + bodyBounce, width * 0.3, height * 0.05);
+            // Metallic shine
+            ctx.fillStyle = '#B0C4DE';
+            ctx.fillRect(x + width * 0.36, y + height * 0.27 + bodyBounce, width * 0.08, height * 0.15);
+
+            // Head
+            ctx.fillStyle = '#4CAF50';
+            ctx.fillRect(x + width * 0.6, y + bodyBounce, width * 0.4, height * 0.4);
+
+            // HELMET on head
+            ctx.fillStyle = '#708090'; // Steel gray
+            ctx.fillRect(x + width * 0.6, y + bodyBounce, width * 0.4, height * 0.25);
+            // Helmet visor slot
+            ctx.fillStyle = '#2C3E50';
+            ctx.fillRect(x + width * 0.65, y + height * 0.08 + bodyBounce, width * 0.25, height * 0.08);
+            // Helmet shine
+            ctx.fillStyle = '#B0C4DE';
+            ctx.fillRect(x + width * 0.62, y + height * 0.02 + bodyBounce, width * 0.1, height * 0.08);
+
+            // Eye (visible through visor)
+            ctx.fillStyle = '#FFFF00'; // Yellow glow
+            ctx.fillRect(x + width * 0.75, y + height * 0.1 + bodyBounce, width * 0.1, height * 0.08);
+
+            // Legs with armor plates
+            ctx.fillStyle = '#388E3C';
+            // Left leg
+            ctx.fillRect(x + width * 0.3, y + height * 0.7 + legOffset, width * 0.15, height * 0.3 - legOffset);
+            // Left leg armor
+            ctx.fillStyle = '#708090';
+            ctx.fillRect(x + width * 0.32, y + height * 0.72 + legOffset, width * 0.11, height * 0.15);
+
+            // Right leg
+            ctx.fillStyle = '#388E3C';
+            ctx.fillRect(x + width * 0.55, y + height * 0.7 + (legOffset === 0 ? height * 0.1 : 0), width * 0.15, height * 0.3 - (legOffset === 0 ? height * 0.1 : 0));
+            // Right leg armor
+            ctx.fillStyle = '#708090';
+            ctx.fillRect(x + width * 0.57, y + height * 0.72 + (legOffset === 0 ? height * 0.1 : 0), width * 0.11, height * 0.15);
+
+            // Tail (wags slightly)
+            ctx.fillStyle = '#4CAF50';
+            const tailWag = runCycle === 0 ? 0 : height * 0.05;
+            ctx.fillRect(x, y + height * 0.3 + tailWag + bodyBounce, width * 0.3, height * 0.2);
+            // Tail armor spikes
+            ctx.fillStyle = '#708090';
+            for (let i = 0; i < 2; i++) {
+                ctx.fillRect(x + width * (0.05 + i * 0.12), y + height * 0.28 + tailWag + bodyBounce, width * 0.08, height * 0.1);
+            }
+
+            // Arms (tiny and animated)
+            ctx.fillStyle = '#4CAF50';
+            const armSwing = runCycle === 0 ? 0 : height * 0.05;
+            ctx.fillRect(x + width * 0.35, y + height * 0.3 + armSwing + bodyBounce, width * 0.1, height * 0.25);
+            // Arm armor (shoulder pad)
+            ctx.fillStyle = '#708090';
+            ctx.fillRect(x + width * 0.36, y + height * 0.31 + armSwing + bodyBounce, width * 0.08, height * 0.1);
+        }
+
+        function drawEnemyDinosaur(x, y, width, height) {
+            // Red enemy dinosaur (Raptor style) - facing LEFT
+            ctx.fillStyle = '#F44336';
+
+            // Animation cycle for running (faster than player)
+            const runCycle = Math.floor(animationFrame / 7) % 2;
+            const legOffset = runCycle === 0 ? 0 : height * 0.12;
+            const bodyBounce = runCycle === 0 ? 0 : -3;
+            const headBob = runCycle === 0 ? 0 : -2;
+
+            // JAW CHOMPING - alternates with running cycle
+            const jawOpen = Math.floor(animationFrame / 5) % 2;
+            const jawOffset = jawOpen === 0 ? 0 : height * 0.08;
+
+            // Body (more horizontal for raptor, bounces when running)
+            ctx.fillRect(x + width * 0.2, y + height * 0.3 + bodyBounce, width * 0.6, height * 0.4);
+
+            // Head with chomping mouth - NOW ON THE LEFT (bobs when running)
+            // Upper jaw
+            ctx.fillStyle = '#F44336';
+            ctx.fillRect(x, y + height * 0.15 + headBob, width * 0.35, height * 0.18);
+
+            // Lower jaw (moves down when chomping)
+            ctx.fillStyle = '#D32F2F';
+            ctx.fillRect(x, y + height * 0.33 + headBob + jawOffset, width * 0.35, height * 0.17);
+
+            // Upper teeth
+            ctx.fillStyle = '#fff';
+            for (let i = 0; i < 3; i++) {
+                ctx.fillRect(x + width * (0.02 + i * 0.05), y + height * 0.28 + headBob, width * 0.03, height * 0.08);
+            }
+
+            // Lower teeth (move with jaw)
+            for (let i = 0; i < 3; i++) {
+                ctx.fillRect(x + width * (0.03 + i * 0.05), y + height * 0.33 + headBob + jawOffset, width * 0.03, height * 0.08);
+            }
+
+            // Eye (angry) - ON THE LEFT
+            ctx.fillStyle = '#FFEB3B';
+            ctx.fillRect(x + width * 0.18, y + height * 0.2 + headBob, width * 0.12, height * 0.1);
+            ctx.fillStyle = '#000';
+            ctx.fillRect(x + width * 0.2, y + height * 0.22 + headBob, width * 0.05, width * 0.05);
+
+            // Legs (alternate for running animation)
+            ctx.fillStyle = '#D32F2F';
+            // Front leg
+            ctx.fillRect(x + width * 0.25, y + height * 0.65 + legOffset, width * 0.12, height * 0.35 - legOffset);
+            // Back leg
+            ctx.fillRect(x + width * 0.5, y + height * 0.65 + (legOffset === 0 ? height * 0.12 : 0), width * 0.12, height * 0.35 - (legOffset === 0 ? height * 0.12 : 0));
+
+            // Tail - NOW ON THE RIGHT (sways when running)
+            ctx.fillStyle = '#F44336';
+            const tailSway = runCycle === 0 ? 0 : height * 0.08;
+            ctx.fillRect(x + width * 0.75, y + height * 0.35 + tailSway + bodyBounce, width * 0.25, height * 0.15);
+
+            // Spikes on back
+            ctx.fillStyle = '#FF5722';
+            for (let i = 0; i < 3; i++) {
+                ctx.fillRect(x + width * (0.3 + i * 0.15), y + height * 0.2 + bodyBounce, width * 0.08, height * 0.15);
+            }
+        }
+
+        function draw() {
+            // Draw background
+            drawBackground();
+
+            // Draw player dinosaur (with blinking effect when invulnerable)
+            if (!player.invulnerable || Math.floor(animationFrame / 5) % 2 === 0) {
+                drawPlayerDinosaur(player.x, player.y, player.width, player.height);
+
+                // Draw X eyes and tongue when dead
+                if (!gameRunning) {
+                    // X over the eye - smaller and black to fit visor
+                    const eyeX = player.x + player.width * 0.75;
+                    const eyeY = player.y + player.height * 0.1;
+                    const eyeSize = player.width * 0.08;
+
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(eyeX, eyeY);
+                    ctx.lineTo(eyeX + eyeSize, eyeY + eyeSize);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(eyeX + eyeSize, eyeY);
+                    ctx.lineTo(eyeX, eyeY + eyeSize);
+                    ctx.stroke();
+                    ctx.lineWidth = 1;
+
+                    // Tongue sticking out
+                    const tongueX = player.x + player.width * 0.95;
+                    const tongueY = player.y + player.height * 0.25;
+                    const tongueWidth = player.width * 0.25;
+                    const tongueHeight = player.height * 0.1;
+
+                    ctx.fillStyle = '#FF69B4'; // Pink tongue
+                    ctx.fillRect(tongueX, tongueY, tongueWidth, tongueHeight);
+                    // Tongue tip (rounded)
+                    ctx.fillRect(tongueX + tongueWidth * 0.85, tongueY + tongueHeight * 0.2, tongueWidth * 0.15, tongueHeight * 0.6);
+                }
+            }
+
+            // Draw enemy dinosaurs
+            enemies.forEach(enemy => {
+                drawEnemyDinosaur(enemy.x, enemy.y, enemy.width, enemy.height);
+            });
+
+            // Draw hamburgers
+            coins.forEach(coin => {
+                const size = coin.radius * 2;
+                const x = coin.x - coin.radius;
+                const y = coin.y - coin.radius;
+
+                // Top bun
+                ctx.fillStyle = '#D2691E';
+                ctx.fillRect(x + size * 0.1, y, size * 0.8, size * 0.25);
+                // Sesame seeds
+                ctx.fillStyle = '#F5DEB3';
+                ctx.fillRect(x + size * 0.2, y + size * 0.05, size * 0.1, size * 0.08);
+                ctx.fillRect(x + size * 0.5, y + size * 0.05, size * 0.1, size * 0.08);
+                ctx.fillRect(x + size * 0.7, y + size * 0.05, size * 0.1, size * 0.08);
+
+                // Lettuce
+                ctx.fillStyle = '#90EE90';
+                ctx.fillRect(x + size * 0.05, y + size * 0.25, size * 0.9, size * 0.15);
+
+                // Cheese
+                ctx.fillStyle = '#FFD700';
+                ctx.fillRect(x + size * 0.08, y + size * 0.4, size * 0.84, size * 0.12);
+
+                // Meat patty
+                ctx.fillStyle = '#8B4513';
+                ctx.fillRect(x + size * 0.1, y + size * 0.52, size * 0.8, size * 0.18);
+
+                // Bottom bun
+                ctx.fillStyle = '#D2691E';
+                ctx.fillRect(x + size * 0.1, y + size * 0.7, size * 0.8, size * 0.3);
+            });
+
+            // Draw poops
+            poops.forEach(poop => {
+                const floatY = Math.sin(poop.floatOffset) * 3;
+                const size = poop.width;
+
+                // Poop emoji style - scaled to poop size
+                ctx.fillStyle = '#8B4513';
+
+                // Bottom swirl
+                ctx.fillRect(poop.x + size * 0.17, poop.y + size * 0.67 + floatY, size * 0.67, size * 0.33);
+
+                // Middle swirl
+                ctx.fillRect(poop.x + size * 0.08, poop.y + size * 0.33 + floatY, size * 0.84, size * 0.33);
+
+                // Top swirl
+                ctx.fillRect(poop.x + size * 0.25, poop.y + floatY, size * 0.5, size * 0.33);
+
+                // Small highlight
+                ctx.fillStyle = '#A0522D';
+                ctx.fillRect(poop.x + size * 0.33, poop.y + size * 0.08 + floatY, size * 0.17, size * 0.17);
+            });
+
+            // Draw game over
+            if (!gameRunning) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = '#ff0000';
+                ctx.font = '48px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('GAME OVER', canvas.width / 2, canvas.height / 2 - 30);
+
+                ctx.fillStyle = '#fff';
+                ctx.font = '24px Arial';
+                ctx.fillText(`Final Score: ${score}`, canvas.width / 2, canvas.height / 2 + 20);
+                ctx.fillText('Press SPACE to restart', canvas.width / 2, canvas.height / 2 + 60);
+            }
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+
+            if (gameRunning) {
+                requestAnimationFrame(gameLoop);
+            }
+        }
+
+        // Start the game
+        let musicStarted = false;
+        canvas.addEventListener('click', () => {
+            if (!musicStarted) {
+                startMusic();
+                musicStarted = true;
+            }
+        });
+
+        // Also start music on first keypress
+        document.addEventListener('keydown', () => {
+            if (!musicStarted) {
+                startMusic();
+                musicStarted = true;
+            }
+        }, { once: true });
+
+        gameLoop();
+    </script>
+</body>
+</html>
